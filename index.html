@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberSec Portfolio | Security Analyst</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Google Fonts: Share Tech Mono + Syne -->
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            neon:    '#00ff88',
+            cyber:   '#00d4ff',
+            dark:    '#020d06',
+            surface: '#0a1a0f',
+            card:    '#0d1f12',
+            border:  '#1a3a20',
+          },
+          fontFamily: {
+            mono:    ['Share Tech Mono', 'monospace'],
+            display: ['Syne', 'sans-serif'],
+            code:    ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ─── Root & Scrollbar ─────────────────────────────── */
+    :root {
+      --neon:   #00ff88;
+      --cyber:  #00d4ff;
+      --dark:   #020d06;
+      --card:   #0d1f12;
+      --border: #1a3a20;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--dark);
+      color: #c8ffd4;
+      font-family: 'JetBrains Mono', monospace;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--dark); }
+    ::-webkit-scrollbar-thumb { background: var(--neon); border-radius: 4px; }
+
+    /* ─── Canvas Background ────────────────────────────── */
+    #matrix-canvas {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0; pointer-events: none;
+      opacity: 0.07;
+    }
+
+    /* ─── Glow Utilities ───────────────────────────────── */
+    .glow-neon  { text-shadow: 0 0 8px var(--neon),  0 0 20px var(--neon); }
+    .glow-cyber { text-shadow: 0 0 8px var(--cyber), 0 0 20px var(--cyber); }
+    .glow-box   { box-shadow:  0 0 12px rgba(0,255,136,.35), 0 0 30px rgba(0,255,136,.12); }
+    .glow-box-cyber { box-shadow: 0 0 12px rgba(0,212,255,.35), 0 0 30px rgba(0,212,255,.12); }
+
+    /* ─── Glassmorphism Card ───────────────────────────── */
+    .glass {
+      background: rgba(13,31,18,.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(0,255,136,.15);
+      border-radius: 16px;
+      transition: all .35s ease;
+    }
+    .glass:hover {
+      border-color: rgba(0,255,136,.45);
+      box-shadow: 0 0 24px rgba(0,255,136,.18), 0 8px 32px rgba(0,0,0,.4);
+      transform: translateY(-4px);
+    }
+
+    /* ─── Navbar ───────────────────────────────────────── */
+    #navbar {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      background: rgba(2,13,6,.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0,255,136,.12);
+      transition: all .3s;
+    }
+    .nav-link {
+      position: relative;
+      color: #7ebd8e;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: .85rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      transition: color .25s;
+      padding: 4px 0;
+    }
+    .nav-link::after {
+      content: ''; position: absolute; left: 0; bottom: -2px;
+      width: 0; height: 1px; background: var(--neon);
+      transition: width .3s;
+    }
+    .nav-link:hover { color: var(--neon); }
+    .nav-link:hover::after { width: 100%; }
+
+    /* ─── Typing Cursor ────────────────────────────────── */
+    #typed-text::after {
+      content: '_';
+      animation: blink 1s step-end infinite;
+      color: var(--neon);
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ─── Hero Scanline ────────────────────────────────── */
+    .scanline {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent, transparent 2px,
+        rgba(0,255,136,.015) 2px, rgba(0,255,136,.015) 4px
+      );
+      pointer-events: none;
+    }
+
+    /* ─── Gradient Button ──────────────────────────────── */
+    .btn-cyber {
+      background: linear-gradient(135deg, rgba(0,255,136,.15), rgba(0,212,255,.10));
+      border: 1px solid rgba(0,255,136,.5);
+      color: var(--neon);
+      font-family: 'Share Tech Mono', monospace;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      transition: all .3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-cyber::before {
+      content: '';
+      position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0,255,136,.2), transparent);
+      transition: left .5s;
+    }
+    .btn-cyber:hover::before { left: 100%; }
+    .btn-cyber:hover {
+      background: linear-gradient(135deg, rgba(0,255,136,.3), rgba(0,212,255,.2));
+      box-shadow: 0 0 20px rgba(0,255,136,.4);
+      color: #fff;
+    }
+
+    /* ─── Skill Badge ──────────────────────────────────── */
+    .skill-badge {
+      background: rgba(0,255,136,.08);
+      border: 1px solid rgba(0,255,136,.25);
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: .78rem;
+      color: var(--neon);
+      display: inline-block;
+      transition: all .25s;
+    }
+    .skill-badge:hover {
+      background: rgba(0,255,136,.18);
+      box-shadow: 0 0 10px rgba(0,255,136,.3);
+    }
+
+    /* ─── Section Title ────────────────────────────────── */
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      background: linear-gradient(135deg, var(--neon), var(--cyber));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .section-tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: .75rem;
+      color: var(--neon);
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    /* ─── Progress Bar ─────────────────────────────────── */
+    .progress-bar {
+      height: 4px;
+      background: rgba(0,255,136,.12);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--neon), var(--cyber));
+      border-radius: 2px;
+      width: 0;
+      transition: width 1.2s ease;
+    }
+
+    /* ─── Project Card ─────────────────────────────────── */
+    .project-card {
+      position: relative; overflow: hidden;
+    }
+    .project-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--neon), transparent);
+      transform: scaleX(0);
+      transition: transform .4s;
+    }
+    .project-card:hover::before { transform: scaleX(1); }
+
+    /* ─── Cert Card ────────────────────────────────────── */
+    .cert-card {
+      background: rgba(0,212,255,.06);
+      border: 1px solid rgba(0,212,255,.2);
+      border-radius: 12px;
+      transition: all .35s;
+    }
+    .cert-card:hover {
+      border-color: rgba(0,212,255,.5);
+      box-shadow: 0 0 20px rgba(0,212,255,.18);
+      transform: translateY(-3px);
+    }
+
+    /* ─── Contact Input ────────────────────────────────── */
+    .cyber-input {
+      background: rgba(0,255,136,.05);
+      border: 1px solid rgba(0,255,136,.2);
+      border-radius: 8px;
+      color: #c8ffd4;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .85rem;
+      width: 100%;
+      padding: 12px 16px;
+      transition: all .3s;
+      outline: none;
+    }
+    .cyber-input:focus {
+      border-color: var(--neon);
+      box-shadow: 0 0 12px rgba(0,255,136,.2);
+    }
+    .cyber-input::placeholder { color: rgba(200,255,212,.3); }
+
+    /* ─── Scroll Reveal ────────────────────────────────── */
+    .reveal {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ─── Mobile Menu ──────────────────────────────────── */
+    #mobile-menu { display: none; }
+    #mobile-menu.open { display: flex; }
+
+    /* ─── Terminal Prompt ──────────────────────────────── */
+    .terminal-prompt {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: .8rem;
+      color: rgba(0,255,136,.5);
+    }
+
+    /* ─── Floating Orbs ─────────────────────────────────── */
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(80px);
+      pointer-events: none; opacity: .18;
+    }
+
+    /* ─── Hero Name ─────────────────────────────────────── */
+    .hero-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.4rem, 7vw, 5.5rem);
+      line-height: 1.05;
+      letter-spacing: -.02em;
+    }
+
+    /* ─── Flicker ───────────────────────────────────────── */
+    @keyframes flicker {
+      0%,100%{opacity:1} 92%{opacity:1} 93%{opacity:.7} 94%{opacity:1} 96%{opacity:.85} 97%{opacity:1}
+    }
+    .flicker { animation: flicker 4s infinite; }
+
+    /* ─── Grid Lines BG ─────────────────────────────────── */
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(0,255,136,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,136,.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* ─── Pulse Ring ────────────────────────────────────── */
+    @keyframes pulse-ring {
+      0%   { transform: scale(.9); opacity:.8; }
+      70%  { transform: scale(1.15); opacity:0; }
+      100% { transform: scale(.9); opacity:0; }
+    }
+    .pulse-ring::before {
+      content: '';
+      position: absolute; inset: -6px;
+      border: 2px solid var(--neon);
+      border-radius: 50%;
+      animation: pulse-ring 2.5s ease-out infinite;
+    }
+
+    /* ─── Responsive ────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .hero-name { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+
+<body class="antialiased">
+
+<!-- ████ MATRIX CANVAS BACKGROUND ████ -->
+<canvas id="matrix-canvas"></canvas>
+
+<!-- ████ NAVBAR ████ -->
+<nav id="navbar">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+
+    <!-- Logo -->
+    <a href="#hero" class="flex items-center gap-2 group">
+      <div class="w-8 h-8 border border-neon/50 rounded flex items-center justify-center group-hover:border-neon transition-all glow-box">
+        <i class="fa-solid fa-shield-halved text-neon text-sm"></i>
+      </div>
+      <span class="font-mono text-neon text-sm tracking-widest flicker">SEC//PORTFOLIO</span>
+    </a>
+
+    <!-- Desktop Nav -->
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#about"    class="nav-link">About</a>
+      <a href="#skills"   class="nav-link">Skills</a>
+      <a href="#projects" class="nav-link">Projects</a>
+      <a href="#certs"    class="nav-link">Certs</a>
+      <a href="#contact"  class="nav-link">Contact</a>
+    </div>
+
+    <!-- CTA + Hamburger -->
+    <div class="flex items-center gap-4">
+      <a href="#contact" class="hidden md:block btn-cyber px-5 py-2 rounded text-sm">
+        <i class="fa-solid fa-terminal mr-2"></i>Hire Me
+      </a>
+      <button id="hamburger" class="md:hidden text-neon text-xl" aria-label="Open menu">
+        <i class="fa-solid fa-bars" id="hamburger-icon"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="flex-col gap-1 px-6 pb-5 md:hidden border-t border-neon/10">
+    <a href="#about"    class="nav-link block py-3 border-b border-neon/05">About</a>
+    <a href="#skills"   class="nav-link block py-3 border-b border-neon/05">Skills</a>
+    <a href="#projects" class="nav-link block py-3 border-b border-neon/05">Projects</a>
+    <a href="#certs"    class="nav-link block py-3 border-b border-neon/05">Certs</a>
+    <a href="#contact"  class="nav-link block py-3">Contact</a>
+  </div>
+</nav>
+
+
+<!-- ████ HERO SECTION ████ -->
+<section id="hero" class="relative min-h-screen flex items-center justify-center grid-bg overflow-hidden pt-20">
+
+  <!-- Scanline overlay -->
+  <div class="scanline"></div>
+
+  <!-- Decorative orbs -->
+  <div class="orb w-96 h-96 bg-neon top-10 -left-20"></div>
+  <div class="orb w-80 h-80 bg-cyber bottom-10 -right-20"></div>
+
+  <!-- Corner decorations -->
+  <div class="absolute top-24 left-6 text-neon/20 font-mono text-xs hidden lg:block">
+    <div>// INITIALIZING SYSTEM...</div>
+    <div class="mt-1">// STATUS: ONLINE</div>
+    <div class="mt-1">// THREAT LEVEL: NONE</div>
+  </div>
+  <div class="absolute top-24 right-6 text-neon/20 font-mono text-xs text-right hidden lg:block">
+    <div>IPV6::1</div>
+    <div class="mt-1">PORT: 443/TLS</div>
+    <div class="mt-1" id="clock-display"></div>
+  </div>
+
+  <div class="relative z-10 text-center px-6 max-w-5xl mx-auto">
+
+    <!-- Tag line -->
+    <div class="inline-flex items-center gap-2 mb-6 px-4 py-2 rounded-full border border-neon/30 bg-neon/05">
+      <span class="w-2 h-2 rounded-full bg-neon animate-pulse"></span>
+      <span class="font-mono text-neon text-xs tracking-widest">CYBERSECURITY STUDENT</span>
+    </div>
+
+    <!-- Name -->
+    <h1 class="hero-name text-white mb-4">
+      <span class="glow-neon text-neon">Vishal</span> <span style="color:#e2ffe8;">Patil</span>
+    </h1>
+
+    <!-- Typing animation -->
+    <p class="font-mono text-cyber text-lg md:text-xl mb-8 min-h-[2rem]" id="typed-text"></p>
+
+    <!-- Terminal snippet -->
+    <div class="inline-block text-left glass px-5 py-3 mb-10 text-sm font-code">
+      <span class="text-neon/50">root@cyberlab:~$</span>
+      <span class="text-neon ml-2">whoami</span>
+      <div class="mt-1 text-cyber/80">→ SOC Analyst | Ethical Hacker | Digital Forensics Enthusiast</div>
+    </div>
+
+    <!-- CTAs -->
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="#projects" class="btn-cyber px-8 py-3 rounded-lg text-sm font-semibold">
+        <i class="fa-solid fa-code mr-2"></i>View Projects
+      </a>
+      <a href="#contact" class="px-8 py-3 rounded-lg text-sm font-semibold border border-cyber/40 text-cyber hover:bg-cyber/10 hover:border-cyber transition-all">
+        <i class="fa-solid fa-paper-plane mr-2"></i>Contact Me
+      </a>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="mt-20 flex flex-col items-center gap-2 animate-bounce opacity-50">
+      <span class="font-mono text-xs text-neon/60">SCROLL</span>
+      <i class="fa-solid fa-chevron-down text-neon/60"></i>
+    </div>
+  </div>
+</section>
+
+
+<!-- ████ ABOUT SECTION ████ -->
+<section id="about" class="relative py-24 px-6">
+  <div class="max-w-6xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <p class="section-tag mb-3"><i class="fa-solid fa-user-secret mr-2"></i>01 // About</p>
+      <h2 class="section-title">Who Am I?</h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+
+      <!-- Avatar + Status -->
+      <div class="reveal flex flex-col items-center md:items-start">
+        <div class="relative inline-block mb-8">
+          <!-- Avatar placeholder -->
+          <div class="relative w-52 h-52 rounded-2xl border-2 border-neon/40 overflow-hidden glow-box flex items-center justify-center"
+               style="background:linear-gradient(135deg,#0a2010,#051408);">
+            <i class="fa-solid fa-user-ninja text-neon text-7xl opacity-60"></i>
+            <!-- Corner brackets -->
+            <div class="absolute top-2 left-2 w-5 h-5 border-t-2 border-l-2 border-neon"></div>
+            <div class="absolute top-2 right-2 w-5 h-5 border-t-2 border-r-2 border-neon"></div>
+            <div class="absolute bottom-2 left-2 w-5 h-5 border-b-2 border-l-2 border-neon"></div>
+            <div class="absolute bottom-2 right-2 w-5 h-5 border-b-2 border-r-2 border-neon"></div>
+          </div>
+          <!-- Status dot -->
+          <div class="absolute -bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-card border border-neon/30 rounded-full px-3 py-1">
+            <span class="w-2 h-2 rounded-full bg-neon animate-pulse"></span>
+            <span class="font-mono text-neon text-xs">Available for Internship</span>
+          </div>
+        </div>
+
+        <!-- Quick stats -->
+        <div class="grid grid-cols-3 gap-4 mt-6 w-full max-w-sm">
+          <div class="text-center glass p-3">
+            <div class="text-neon font-display font-bold text-xl">6+</div>
+            <div class="text-xs text-neon/60 font-mono mt-1">Projects</div>
+          </div>
+          <div class="text-center glass p-3">
+            <div class="text-cyber font-display font-bold text-xl">3+</div>
+            <div class="text-xs text-cyber/60 font-mono mt-1">Certs</div>
+          </div>
+          <div class="text-center glass p-3">
+            <div class="text-neon font-display font-bold text-xl">1yr+</div>
+            <div class="text-xs text-neon/60 font-mono mt-1">Learning</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bio -->
+      <div class="reveal space-y-6">
+        <div class="terminal-prompt mb-2">cat about_me.txt</div>
+        <p class="text-sm text-green-300/80 leading-7">
+          I'm a <span class="text-neon font-semibold">Cybersecurity student</span> with a deep passion for
+          protecting digital environments and investigating threats. I focus on
+          <span class="text-cyber">SOC analysis</span>, ethical hacking, and digital forensics —
+          building real-world skills through hands-on labs and personal projects.
+        </p>
+        <p class="text-sm text-green-300/80 leading-7">
+          I'm actively learning <span class="text-neon">Python</span> to automate security tasks and
+          exploring how <span class="text-cyber">AI can enhance threat detection</span> and incident
+          response. My goal is to join a SOC team as a Tier-1 analyst and grow into a
+          red team professional.
+        </p>
+
+        <!-- Skill badges -->
+        <div>
+          <div class="terminal-prompt mb-3">cat interests.txt</div>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-badge"><i class="fa-solid fa-magnifying-glass mr-1"></i>SOC Analysis</span>
+            <span class="skill-badge"><i class="fa-solid fa-skull-crossbones mr-1"></i>Ethical Hacking</span>
+            <span class="skill-badge"><i class="fa-solid fa-microscope mr-1"></i>Digital Forensics</span>
+            <span class="skill-badge"><i class="fa-solid fa-robot mr-1"></i>AI + Security</span>
+            <span class="skill-badge"><i class="fa-brands fa-python mr-1"></i>Python Scripting</span>
+            <span class="skill-badge"><i class="fa-solid fa-network-wired mr-1"></i>Networking</span>
+            <span class="skill-badge"><i class="fa-solid fa-lock mr-1"></i>OSINT</span>
+            <span class="skill-badge"><i class="fa-solid fa-bug mr-1"></i>Web Security</span>
+          </div>
+        </div>
+
+        <a href="#" class="btn-cyber inline-flex items-center gap-2 px-6 py-2.5 rounded-lg text-sm mt-2">
+          <i class="fa-solid fa-file-pdf"></i> Download Resume
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ████ SKILLS SECTION ████ -->
+<section id="skills" class="relative py-24 px-6 grid-bg">
+  <div class="max-w-6xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <p class="section-tag mb-3"><i class="fa-solid fa-microchip mr-2"></i>02 // Skills</p>
+      <h2 class="section-title">Technical Arsenal</h2>
+    </div>
+
+    <!-- Skill cards grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- Card template (repeated 9x) -->
+      <!-- Python -->
+      <div class="glass p-6 reveal" style="transition-delay:.05s">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center border border-neon/30 bg-neon/08 text-neon text-2xl">
+            <i class="fa-brands fa-python"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-white text-base">Python</h3>
+            <span class="text-xs font-mono text-neon/60">Scripting & Automation</span>
+          </div>
+          <span class="ml-auto text-neon font-mono text-sm">75%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" data-width="75"></div></div>
+        <p class="text-xs text-green-300/60 mt-3 font-mono leading-5">
+          Building security tools, automating scans, writing exploit scripts and log parsers.
+        </p>
+      </div>
+
+      <!-- Linux -->
+      <div class="glass p-6 reveal" style="transition-delay:.10s">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center border border-neon/30 bg-neon/08 text-neon text-2xl">
+            <i class="fa-brands fa-linux"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-white text-base">Linux</h3>
+            <span class="text-xs font-mono text-neon/60">Kali · Ubuntu · Bash</span>
+          </div>
+          <span class="ml-auto text-neon font-mono text-sm">80%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" data-width="80"></div></div>
+        <p class="text-xs text-green-300/60 mt-3 font-mono leading-5">
+          Daily-driving Kali Linux. Comfortable with bash scripting, file permissions, and CLI tools.
+        </p>
+      </div>
+
+      <!-- Networking -->
+      <div class="glass p-6 reveal" style="transition-delay:.15s">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center border border-cyber/30 bg-cyber/08 text-cyber text-2xl">
+            <i class="fa-solid fa-network-wired"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-white text-base">Networking</h3>
+            <span class="text-xs font-mono text-cyber/60">TCP/IP · DNS · Packets</span>
+          </div>
+          <span class="ml-auto text-cyber font-mono text-sm">70%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" data-width="70" style="background:linear-gradient(90deg,#00d4ff,#00ff88)"></div>
+        </div>
+        <p class="text-xs text-green-300/60 mt-3 font-mono leading-5">
+          Strong grasp of OSI model, TCP/IP, subnetting, VLANs, and packet analysis.
+        </p>
+      </div>
+
+      <!-- SIEM -->
+      <div class="glass p-6 reveal" style="transition-delay:.20s">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center border border-neon/30 bg-neon/08 text-neon text-2xl">
+            <i class="fa-solid fa-chart-bar"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-white text-base">SIEM</h3>
+            <span class="text-xs font-mono text-neon/60">Splunk · Elastic</span>
+          </div>
+          <span class="ml-auto text-neon font-mono text-sm">65%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" data-width="65"></div></div>
+        <p class="text-xs text-green-300/60 mt-3 font-mono leading-5">
+          Creating dashboards, writing SPL queries, and correlating events for threat detection.
+        </p>
+      </div>
+
+      <!-- Digital Forensics -->
+      <div class="glass p-6 reveal" style="transition-delay:.25s">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center border border-cyber/30 bg-cyber/08 text-cyber text-2xl">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-white text-base">Digital Forensics</h3>
+            <span class="text-xs font-mono text-cyber/60">Autopsy · Volatility</span>
+          </div>
+          <span class="ml-auto text-cyber font-mono text-sm">60%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" data-width="60" style="background:linear-gradient(90deg,#00d4ff,#00ff88)"></div>
+        </div>
+        <p class="text-xs text-green-300/60 mt-3 font-mono leading-5">
+          Disk imaging, memory analysis, file carving, and timeline reconstruction.
+        </p>
+      </div>
+
+      <!-- Web Security -->
+      <div class="glass p-6 reveal" style="transition-delay:.30s">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center border border-neon/30 bg-neon/08 text-neon text-2xl">
+            <i class="fa-solid fa-spider"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-white text-base">Web Security</h3>
+            <span class="text-xs font-mono text-neon/60">OWASP Top 10</span>
+          </div>
+          <span class="ml-auto text-neon font-mono text-sm">70%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" data-width="70"></div></div>
+        <p class="text-xs text-green-300/60 mt-3 font-mono leading-5">
+          XSS, SQLi, CSRF, broken auth — identifying and exploiting web vulnerabilities ethically.
+        </p>
+      </div>
+
+      <!-- OSINT -->
+      <div class="glass p-6 reveal" style="transition-delay:.35s">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center border border-cyber/30 bg-cyber/08 text-cyber text-2xl">
+            <i class="fa-solid fa-satellite-dish"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-white text-base">OSINT</h3>
+            <span class="text-xs font-mono text-cyber/60">Maltego · Shodan</span>
+          </div>
+          <span class="ml-auto text-cyber font-mono text-sm">68%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" data-width="68" style="background:linear-gradient(90deg,#00d4ff,#00ff88)"></div>
+        </div>
+        <p class="text-xs text-green-300/60 mt-3 font-mono leading-5">
+          Passive recon using Shodan, Google Dorks, Maltego, and OSINT frameworks.
+        </p>
+      </div>
+
+      <!-- Wireshark -->
+      <div class="glass p-6 reveal" style="transition-delay:.40s">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center border border-neon/30 bg-neon/08 text-neon text-2xl">
+            <i class="fa-solid fa-wave-square"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-white text-base">Wireshark</h3>
+            <span class="text-xs font-mono text-neon/60">Packet Analysis</span>
+          </div>
+          <span class="ml-auto text-neon font-mono text-sm">72%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" data-width="72"></div></div>
+        <p class="text-xs text-green-300/60 mt-3 font-mono leading-5">
+          Capturing and dissecting packets to detect anomalies and reconstruct sessions.
+        </p>
+      </div>
+
+      <!-- Burp Suite -->
+      <div class="glass p-6 reveal" style="transition-delay:.45s">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center border border-cyber/30 bg-cyber/08 text-cyber text-2xl">
+            <i class="fa-solid fa-shield-virus"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-white text-base">Burp Suite</h3>
+            <span class="text-xs font-mono text-cyber/60">Intercept · Repeat</span>
+          </div>
+          <span class="ml-auto text-cyber font-mono text-sm">65%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" data-width="65" style="background:linear-gradient(90deg,#00d4ff,#00ff88)"></div>
+        </div>
+        <p class="text-xs text-green-300/60 mt-3 font-mono leading-5">
+          Intercepting HTTP traffic, fuzzing endpoints, scanning for web vulnerabilities.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ████ PROJECTS SECTION ████ -->
+<section id="projects" class="relative py-24 px-6">
+  <div class="max-w-6xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <p class="section-tag mb-3"><i class="fa-solid fa-folder-open mr-2"></i>03 // Projects</p>
+      <h2 class="section-title">Security Projects</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- Password Strength Checker -->
+      <div class="glass project-card p-6 reveal" style="transition-delay:.05s">
+        <div class="flex items-start justify-between mb-4">
+          <div class="w-11 h-11 rounded-lg bg-neon/10 border border-neon/30 flex items-center justify-center text-neon text-lg">
+            <i class="fa-solid fa-key"></i>
+          </div>
+          <div class="flex gap-2">
+            <span class="text-xs font-mono px-2 py-1 rounded bg-neon/10 text-neon border border-neon/20">Python</span>
+          </div>
+        </div>
+        <h3 class="font-display font-bold text-white text-lg mb-2">Password Strength Checker</h3>
+        <p class="text-xs text-green-300/60 font-mono leading-5 mb-5">
+          Analyzes password complexity using entropy scoring, pattern matching, and wordlist comparison. Returns risk level and improvement suggestions.
+        </p>
+        <div class="flex items-center justify-between pt-4 border-t border-neon/10">
+          <div class="flex gap-1">
+            <span class="w-2 h-2 rounded-full bg-neon animate-pulse"></span>
+            <span class="text-xs font-mono text-neon/60">Completed</span>
+          </div>
+          <div class="flex gap-3">
+            <a href="#" class="text-neon/60 hover:text-neon transition-colors text-sm"><i class="fa-brands fa-github"></i></a>
+            <a href="#" class="text-cyber/60 hover:text-cyber transition-colors text-sm"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Port Scanner -->
+      <div class="glass project-card p-6 reveal" style="transition-delay:.10s">
+        <div class="flex items-start justify-between mb-4">
+          <div class="w-11 h-11 rounded-lg bg-cyber/10 border border-cyber/30 flex items-center justify-center text-cyber text-lg">
+            <i class="fa-solid fa-radar"></i>
+          </div>
+          <div class="flex gap-2">
+            <span class="text-xs font-mono px-2 py-1 rounded bg-cyber/10 text-cyber border border-cyber/20">Python</span>
+          </div>
+        </div>
+        <h3 class="font-display font-bold text-white text-lg mb-2">Port Scanner</h3>
+        <p class="text-xs text-green-300/60 font-mono leading-5 mb-5">
+          Multi-threaded TCP/UDP port scanner with banner grabbing, service detection, and exportable JSON/CSV reports for network recon.
+        </p>
+        <div class="flex items-center justify-between pt-4 border-t border-cyber/10">
+          <div class="flex gap-1">
+            <span class="w-2 h-2 rounded-full bg-neon animate-pulse"></span>
+            <span class="text-xs font-mono text-neon/60">Completed</span>
+          </div>
+          <div class="flex gap-3">
+            <a href="#" class="text-neon/60 hover:text-neon transition-colors text-sm"><i class="fa-brands fa-github"></i></a>
+            <a href="#" class="text-cyber/60 hover:text-cyber transition-colors text-sm"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Log Analyzer -->
+      <div class="glass project-card p-6 reveal" style="transition-delay:.15s">
+        <div class="flex items-start justify-between mb-4">
+          <div class="w-11 h-11 rounded-lg bg-neon/10 border border-neon/30 flex items-center justify-center text-neon text-lg">
+            <i class="fa-solid fa-scroll"></i>
+          </div>
+          <div class="flex gap-2">
+            <span class="text-xs font-mono px-2 py-1 rounded bg-neon/10 text-neon border border-neon/20">Python</span>
+          </div>
+        </div>
+        <h3 class="font-display font-bold text-white text-lg mb-2">Log Analyzer</h3>
+        <p class="text-xs text-green-300/60 font-mono leading-5 mb-5">
+          Parses syslog and Apache access logs to detect brute-force attempts, failed logins, and suspicious IP patterns. Generates alert summaries.
+        </p>
+        <div class="flex items-center justify-between pt-4 border-t border-neon/10">
+          <div class="flex gap-1">
+            <span class="w-2 h-2 rounded-full bg-neon animate-pulse"></span>
+            <span class="text-xs font-mono text-neon/60">Completed</span>
+          </div>
+          <div class="flex gap-3">
+            <a href="#" class="text-neon/60 hover:text-neon transition-colors text-sm"><i class="fa-brands fa-github"></i></a>
+            <a href="#" class="text-cyber/60 hover:text-cyber transition-colors text-sm"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phishing URL Detector -->
+      <div class="glass project-card p-6 reveal" style="transition-delay:.20s">
+        <div class="flex items-start justify-between mb-4">
+          <div class="w-11 h-11 rounded-lg bg-cyber/10 border border-cyber/30 flex items-center justify-center text-cyber text-lg">
+            <i class="fa-solid fa-fish"></i>
+          </div>
+          <div class="flex gap-2">
+            <span class="text-xs font-mono px-2 py-1 rounded bg-neon/10 text-neon border border-neon/20">Python</span>
+            <span class="text-xs font-mono px-2 py-1 rounded bg-cyber/10 text-cyber border border-cyber/20">ML</span>
+          </div>
+        </div>
+        <h3 class="font-display font-bold text-white text-lg mb-2">Phishing URL Detector</h3>
+        <p class="text-xs text-green-300/60 font-mono leading-5 mb-5">
+          ML-based classifier using URL features like domain age, entropy, and lexical patterns to detect phishing links with 92%+ accuracy.
+        </p>
+        <div class="flex items-center justify-between pt-4 border-t border-cyber/10">
+          <div class="flex gap-1">
+            <span class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
+            <span class="text-xs font-mono text-yellow-400/60">In Progress</span>
+          </div>
+          <div class="flex gap-3">
+            <a href="#" class="text-neon/60 hover:text-neon transition-colors text-sm"><i class="fa-brands fa-github"></i></a>
+            <a href="#" class="text-cyber/60 hover:text-cyber transition-colors text-sm"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOC Dashboard -->
+      <div class="glass project-card p-6 reveal" style="transition-delay:.25s">
+        <div class="flex items-start justify-between mb-4">
+          <div class="w-11 h-11 rounded-lg bg-neon/10 border border-neon/30 flex items-center justify-center text-neon text-lg">
+            <i class="fa-solid fa-display"></i>
+          </div>
+          <div class="flex gap-2">
+            <span class="text-xs font-mono px-2 py-1 rounded bg-cyber/10 text-cyber border border-cyber/20">Splunk</span>
+            <span class="text-xs font-mono px-2 py-1 rounded bg-neon/10 text-neon border border-neon/20">ELK</span>
+          </div>
+        </div>
+        <h3 class="font-display font-bold text-white text-lg mb-2">SOC Dashboard</h3>
+        <p class="text-xs text-green-300/60 font-mono leading-5 mb-5">
+          Home-lab SOC dashboard with real-time alert triage, IP reputation checks, and incident timeline built on Splunk and custom Python ingestion pipelines.
+        </p>
+        <div class="flex items-center justify-between pt-4 border-t border-neon/10">
+          <div class="flex gap-1">
+            <span class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
+            <span class="text-xs font-mono text-yellow-400/60">In Progress</span>
+          </div>
+          <div class="flex gap-3">
+            <a href="#" class="text-neon/60 hover:text-neon transition-colors text-sm"><i class="fa-brands fa-github"></i></a>
+            <a href="#" class="text-cyber/60 hover:text-cyber transition-colors text-sm"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hash Generator -->
+      <div class="glass project-card p-6 reveal" style="transition-delay:.30s">
+        <div class="flex items-start justify-between mb-4">
+          <div class="w-11 h-11 rounded-lg bg-cyber/10 border border-cyber/30 flex items-center justify-center text-cyber text-lg">
+            <i class="fa-solid fa-hashtag"></i>
+          </div>
+          <div class="flex gap-2">
+            <span class="text-xs font-mono px-2 py-1 rounded bg-neon/10 text-neon border border-neon/20">Python</span>
+          </div>
+        </div>
+        <h3 class="font-display font-bold text-white text-lg mb-2">Hash Generator & Verifier</h3>
+        <p class="text-xs text-green-300/60 font-mono leading-5 mb-5">
+          Supports MD5, SHA-1, SHA-256, SHA-512 and bcrypt. Includes file integrity verification, salted hashing, and dictionary attack simulation for educational purposes.
+        </p>
+        <div class="flex items-center justify-between pt-4 border-t border-cyber/10">
+          <div class="flex gap-1">
+            <span class="w-2 h-2 rounded-full bg-neon animate-pulse"></span>
+            <span class="text-xs font-mono text-neon/60">Completed</span>
+          </div>
+          <div class="flex gap-3">
+            <a href="#" class="text-neon/60 hover:text-neon transition-colors text-sm"><i class="fa-brands fa-github"></i></a>
+            <a href="#" class="text-cyber/60 hover:text-cyber transition-colors text-sm"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ████ CERTIFICATIONS SECTION ████ -->
+<section id="certs" class="relative py-24 px-6 grid-bg">
+  <div class="max-w-6xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <p class="section-tag mb-3"><i class="fa-solid fa-certificate mr-2"></i>04 // Certifications</p>
+      <h2 class="section-title">Credentials & Learning</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- CompTIA Security+ -->
+      <div class="cert-card p-6 reveal flex gap-4 items-start" style="transition-delay:.05s">
+        <div class="w-14 h-14 rounded-xl bg-cyber/10 border border-cyber/30 flex items-center justify-center text-cyber text-2xl flex-shrink-0">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-white text-base">CompTIA Security+</h3>
+          <p class="text-xs font-mono text-cyber/60 mt-1">CompTIA</p>
+          <div class="flex items-center gap-2 mt-3">
+            <span class="text-xs font-mono px-2 py-1 rounded bg-yellow-500/10 text-yellow-400 border border-yellow-500/20">
+              <i class="fa-solid fa-hourglass-half mr-1"></i>In Preparation
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Google Cybersecurity -->
+      <div class="cert-card p-6 reveal flex gap-4 items-start" style="transition-delay:.10s">
+        <div class="w-14 h-14 rounded-xl bg-neon/10 border border-neon/30 flex items-center justify-center text-neon text-2xl flex-shrink-0">
+          <i class="fa-brands fa-google"></i>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-white text-base">Google Cybersecurity</h3>
+          <p class="text-xs font-mono text-neon/60 mt-1">Coursera · Google</p>
+          <div class="flex items-center gap-2 mt-3">
+            <span class="text-xs font-mono px-2 py-1 rounded bg-neon/10 text-neon border border-neon/20">
+              <i class="fa-solid fa-circle-check mr-1"></i>Completed
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TryHackMe SOC Level 1 -->
+      <div class="cert-card p-6 reveal flex gap-4 items-start" style="transition-delay:.15s">
+        <div class="w-14 h-14 rounded-xl bg-cyber/10 border border-cyber/30 flex items-center justify-center text-cyber text-2xl flex-shrink-0">
+          <i class="fa-solid fa-flag"></i>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-white text-base">SOC Level 1 Path</h3>
+          <p class="text-xs font-mono text-cyber/60 mt-1">TryHackMe</p>
+          <div class="flex items-center gap-2 mt-3">
+            <span class="text-xs font-mono px-2 py-1 rounded bg-neon/10 text-neon border border-neon/20">
+              <i class="fa-solid fa-circle-check mr-1"></i>Completed
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- eJPT -->
+      <div class="cert-card p-6 reveal flex gap-4 items-start" style="transition-delay:.20s">
+        <div class="w-14 h-14 rounded-xl bg-neon/10 border border-neon/30 flex items-center justify-center text-neon text-2xl flex-shrink-0">
+          <i class="fa-solid fa-crosshairs"></i>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-white text-base">eJPT — Jr Pentester</h3>
+          <p class="text-xs font-mono text-neon/60 mt-1">eLearnSecurity</p>
+          <div class="flex items-center gap-2 mt-3">
+            <span class="text-xs font-mono px-2 py-1 rounded bg-yellow-500/10 text-yellow-400 border border-yellow-500/20">
+              <i class="fa-solid fa-hourglass-half mr-1"></i>In Preparation
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Python -->
+      <div class="cert-card p-6 reveal flex gap-4 items-start" style="transition-delay:.25s">
+        <div class="w-14 h-14 rounded-xl bg-cyber/10 border border-cyber/30 flex items-center justify-center text-cyber text-2xl flex-shrink-0">
+          <i class="fa-brands fa-python"></i>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-white text-base">Python for Security</h3>
+          <p class="text-xs font-mono text-cyber/60 mt-1">TCM Security</p>
+          <div class="flex items-center gap-2 mt-3">
+            <span class="text-xs font-mono px-2 py-1 rounded bg-neon/10 text-neon border border-neon/20">
+              <i class="fa-solid fa-circle-check mr-1"></i>Completed
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CCNA -->
+      <div class="cert-card p-6 reveal flex gap-4 items-start" style="transition-delay:.30s">
+        <div class="w-14 h-14 rounded-xl bg-neon/10 border border-neon/30 flex items-center justify-center text-neon text-2xl flex-shrink-0">
+          <i class="fa-solid fa-network-wired"></i>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-white text-base">Cisco CCNA</h3>
+          <p class="text-xs font-mono text-neon/60 mt-1">Cisco Networking Academy</p>
+          <div class="flex items-center gap-2 mt-3">
+            <span class="text-xs font-mono px-2 py-1 rounded bg-yellow-500/10 text-yellow-400 border border-yellow-500/20">
+              <i class="fa-solid fa-hourglass-half mr-1"></i>In Progress
+            </span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ████ CONTACT SECTION ████ -->
+<section id="contact" class="relative py-24 px-6">
+  <div class="max-w-5xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <p class="section-tag mb-3"><i class="fa-solid fa-satellite-dish mr-2"></i>05 // Contact</p>
+      <h2 class="section-title">Get In Touch</h2>
+      <p class="text-sm text-green-300/60 font-mono mt-4 max-w-md mx-auto">
+        Open to internships, collaborations, and cybersecurity conversations. Let's connect.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-12">
+
+      <!-- Social links -->
+      <div class="reveal space-y-5">
+        <div class="terminal-prompt mb-4">cat contact_links.txt</div>
+
+        <a href="https://github.com/" target="_blank"
+           class="flex items-center gap-4 glass p-4 hover:glow-box group">
+          <div class="w-12 h-12 rounded-xl bg-neon/10 border border-neon/30 flex items-center justify-center text-neon text-xl group-hover:scale-110 transition-transform">
+            <i class="fa-brands fa-github"></i>
+          </div>
+          <div>
+            <div class="font-display font-bold text-white text-sm">GitHub</div>
+            <div class="text-xs font-mono text-neon/60">github.com/alexmercer</div>
+          </div>
+          <i class="fa-solid fa-arrow-right ml-auto text-neon/40 group-hover:text-neon transition-colors"></i>
+        </a>
+
+        <a href="https://linkedin.com/" target="_blank"
+           class="flex items-center gap-4 glass p-4 hover:glow-box-cyber group">
+          <div class="w-12 h-12 rounded-xl bg-cyber/10 border border-cyber/30 flex items-center justify-center text-cyber text-xl group-hover:scale-110 transition-transform">
+            <i class="fa-brands fa-linkedin"></i>
+          </div>
+          <div>
+            <div class="font-display font-bold text-white text-sm">LinkedIn</div>
+            <div class="text-xs font-mono text-cyber/60">linkedin.com/in/alexmercer</div>
+          </div>
+          <i class="fa-solid fa-arrow-right ml-auto text-cyber/40 group-hover:text-cyber transition-colors"></i>
+        </a>
+
+        <a href="mailto:alex@example.com"
+           class="flex items-center gap-4 glass p-4 hover:glow-box group">
+          <div class="w-12 h-12 rounded-xl bg-neon/10 border border-neon/30 flex items-center justify-center text-neon text-xl group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-envelope"></i>
+          </div>
+          <div>
+            <div class="font-display font-bold text-white text-sm">Email</div>
+            <div class="text-xs font-mono text-neon/60">alex@securemail.dev</div>
+          </div>
+          <i class="fa-solid fa-arrow-right ml-auto text-neon/40 group-hover:text-neon transition-colors"></i>
+        </a>
+
+        <!-- TryHackMe -->
+        <a href="https://tryhackme.com/" target="_blank"
+           class="flex items-center gap-4 glass p-4 hover:glow-box-cyber group">
+          <div class="w-12 h-12 rounded-xl bg-cyber/10 border border-cyber/30 flex items-center justify-center text-cyber text-xl group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-flag"></i>
+          </div>
+          <div>
+            <div class="font-display font-bold text-white text-sm">TryHackMe</div>
+            <div class="text-xs font-mono text-cyber/60">tryhackme.com/p/alexmercer</div>
+          </div>
+          <i class="fa-solid fa-arrow-right ml-auto text-cyber/40 group-hover:text-cyber transition-colors"></i>
+        </a>
+      </div>
+
+      <!-- Contact form -->
+      <div class="reveal">
+        <div class="terminal-prompt mb-4">./send_message.py</div>
+        <div class="glass p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-mono text-neon/60 mb-2">// Name</label>
+            <input type="text" placeholder="Your name" class="cyber-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-mono text-neon/60 mb-2">// Email</label>
+            <input type="email" placeholder="your@email.com" class="cyber-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-mono text-neon/60 mb-2">// Subject</label>
+            <input type="text" placeholder="Internship / Collaboration / Other" class="cyber-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-mono text-neon/60 mb-2">// Message</label>
+            <textarea rows="4" placeholder="Write your message here..." class="cyber-input resize-none"></textarea>
+          </div>
+          <button class="btn-cyber w-full py-3 rounded-lg text-sm font-semibold" onclick="handleFormSubmit(this)">
+            <i class="fa-solid fa-paper-plane mr-2"></i>Send Message
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ████ FOOTER ████ -->
+<footer class="border-t border-neon/10 py-10 px-6">
+  <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+    <div class="font-mono text-neon text-sm flicker">SEC//PORTFOLIO</div>
+    <p class="font-mono text-xs text-neon/40 text-center">
+      &copy; 2025 Alex Mercer · Built with <span class="text-neon">passion</span> & <span class="text-cyber">code</span> · Designed for the <span class="text-neon">defensive</span> web
+    </p>
+    <div class="flex gap-4 text-neon/40 text-sm">
+      <a href="https://github.com/"   class="hover:text-neon transition-colors"><i class="fa-brands fa-github"></i></a>
+      <a href="https://linkedin.com/" class="hover:text-cyber transition-colors"><i class="fa-brands fa-linkedin"></i></a>
+      <a href="mailto:alex@example.com" class="hover:text-neon transition-colors"><i class="fa-solid fa-envelope"></i></a>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ████ JAVASCRIPT ████ -->
+<script>
+/* ─── Matrix Rain Canvas ───────────────────────────── */
+(function(){
+  const canvas  = document.getElementById('matrix-canvas');
+  const ctx     = canvas.getContext('2d');
+  const chars   = '01アイウエオカキクケコサシスセソABCDEF0123456789';
+  let cols, drops;
+
+  function resize(){
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+    cols  = Math.floor(canvas.width / 18);
+    drops = Array(cols).fill(1);
+  }
+
+  function draw(){
+    ctx.fillStyle = 'rgba(2,13,6,0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#00ff88';
+    ctx.font      = '13px Share Tech Mono';
+    drops.forEach((y, i) => {
+      const ch = chars[Math.floor(Math.random() * chars.length)];
+      ctx.fillText(ch, i * 18, y * 18);
+      if(y * 18 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    });
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+  setInterval(draw, 50);
+})();
+
+
+/* ─── Typing Animation ─────────────────────────────── */
+(function(){
+  const phrases = [
+    'Future SOC Analyst',
+    'Ethical Hacker in Training',
+    'Digital Forensics Enthusiast',
+    'Python Security Developer',
+    'AI-Assisted Threat Hunter',
+  ];
+  const el  = document.getElementById('typed-text');
+  let pi=0, ci=0, deleting=false;
+
+  function type(){
+    const current = phrases[pi];
+    el.textContent = deleting ? current.substring(0,ci--) : current.substring(0,ci++);
+    let delay = deleting ? 40 : 80;
+    if(!deleting && ci === current.length+1){ delay=1800; deleting=true; }
+    if(deleting && ci < 0){ deleting=false; pi=(pi+1)%phrases.length; delay=400; }
+    setTimeout(type, delay);
+  }
+  type();
+})();
+
+
+/* ─── Live Clock ───────────────────────────────────── */
+function updateClock(){
+  const el = document.getElementById('clock-display');
+  if(!el) return;
+  const now = new Date();
+  el.textContent = now.toLocaleTimeString('en-US',{hour12:false}) + ' UTC';
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+
+/* ─── Scroll Reveal ────────────────────────────────── */
+(function(){
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e => {
+      if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+})();
+
+
+/* ─── Progress Bars ────────────────────────────────── */
+(function(){
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        e.target.querySelectorAll('.progress-fill').forEach(bar => {
+          bar.style.width = bar.dataset.width + '%';
+        });
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.glass').forEach(el => io.observe(el));
+})();
+
+
+/* ─── Navbar Hamburger ─────────────────────────────── */
+document.getElementById('hamburger').addEventListener('click', function(){
+  const menu = document.getElementById('mobile-menu');
+  const icon = document.getElementById('hamburger-icon');
+  menu.classList.toggle('open');
+  icon.className = menu.classList.contains('open')
+    ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
+});
+
+/* Close mobile menu on nav link click */
+document.querySelectorAll('#mobile-menu .nav-link').forEach(link => {
+  link.addEventListener('click', () => {
+    document.getElementById('mobile-menu').classList.remove('open');
+    document.getElementById('hamburger-icon').className = 'fa-solid fa-bars';
+  });
+});
+
+
+/* ─── Navbar Scroll Style ──────────────────────────── */
+window.addEventListener('scroll', () => {
+  const nb = document.getElementById('navbar');
+  if(window.scrollY > 60){
+    nb.style.background = 'rgba(2,13,6,.97)';
+    nb.style.boxShadow  = '0 0 20px rgba(0,255,136,.08)';
+  } else {
+    nb.style.background = 'rgba(2,13,6,.85)';
+    nb.style.boxShadow  = 'none';
+  }
+});
+
+
+/* ─── Contact Form ─────────────────────────────────── */
+function handleFormSubmit(btn){
+  btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i>Sending...';
+  btn.disabled  = true;
+  setTimeout(()=>{
+    btn.innerHTML = '<i class="fa-solid fa-circle-check mr-2"></i>Message Sent!';
+    btn.style.background = 'linear-gradient(135deg,rgba(0,255,136,.3),rgba(0,212,255,.2))';
+    setTimeout(()=>{
+      btn.innerHTML = '<i class="fa-solid fa-paper-plane mr-2"></i>Send Message';
+      btn.disabled  = false;
+      btn.style.background = '';
+    }, 3000);
+  }, 1800);
+}
+</script>
+
+</body>
+</html>
